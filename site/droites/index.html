@@ -1,0 +1,541 @@
+<!doctype html><html lang="fr"><head><meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; script-src 'self' 'unsafe-inline'; media-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'"><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Droite, demi-droite, segment</title>
+
+
+
+<style>
+/* Concept : la page reprend la charte du cours de 6e (titre encadré rouge, notations en rouge,
+   figures en bleu, encadrés jaunes). Une figure, un générateur de notation à boutons
+   (délimiteur, lettres, délimiteur) pour que les crochets et parenthèses soient le sujet. */
+:root {
+  --bg: #fbfcfe;
+  --surface: #ffffff;
+  --panel: #f1f4fa;
+  --fg: #14213d;
+  --muted: #56627a;
+  --line: #d5dbe8;
+  --blue: #1f4e9c;
+  --onblue: #ffffff;
+  --red: #c00000;
+  --box: #fff6d6;
+  --ok: #1a7f4b;
+  --okbg: #e3f5ea;
+  --bad: #b3261e;
+  --badbg: #fde8e6;
+  --font-display: "Lexend", "Trebuchet MS", system-ui, sans-serif;
+  --font-body: "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f131c; --surface: #171d2a; --panel: #1d2434; --fg: #e9eef8; --muted: #9aa7c0;
+    --line: #2c3650; --blue: #7fa9f2; --onblue: #0f131c; --red: #ff8a80; --box: #2b2714;
+    --ok: #6ed39a; --okbg: #15301f; --bad: #ff9c93; --badbg: #37191a;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f131c; --surface: #171d2a; --panel: #1d2434; --fg: #e9eef8; --muted: #9aa7c0;
+  --line: #2c3650; --blue: #7fa9f2; --onblue: #0f131c; --red: #ff8a80; --box: #2b2714;
+  --ok: #6ed39a; --okbg: #15301f; --bad: #ff9c93; --badbg: #37191a;
+  color-scheme: dark;
+}
+
+html { font-size: clamp(16px, 0.5vw + 12px, 21px); }
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-body);
+  font-size: 1.06rem;
+  line-height: 1.5;
+  padding-inline: 16px;
+  padding-block: 24px 48px;
+}
+.wrap { max-width: 1160px; margin-inline: auto; display: flex; flex-direction: column; gap: 20px; }
+h1, h2 { font-family: var(--font-display); text-wrap: balance; margin: 0; }
+
+.head { display: flex; flex-direction: column; gap: 10px; align-items: stretch; }
+.kicker { font-size: 0.8rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.title-box {
+  border: 4px double var(--red);
+  color: var(--red);
+  text-align: center;
+  padding: 12px 16px;
+  font-size: clamp(1.35rem, 5vw, 1.9rem);
+  font-weight: 700;
+}
+.lead { margin: 0; color: var(--muted); }
+
+.modes { display: flex; flex-wrap: wrap; gap: 8px; }
+.modes button {
+  flex: 1 1 140px;
+  font: inherit; font-weight: 700; color: var(--fg);
+  background: var(--surface);
+  border: 2px solid var(--line);
+  border-radius: 8px;
+  padding: 10px 12px;
+  cursor: pointer;
+}
+.modes button[aria-pressed="true"] { border-color: var(--blue); background: var(--blue); color: var(--onblue); }
+
+details.recall {
+  background: var(--box);
+  border: 2px solid var(--blue);
+  padding: 10px 14px;
+}
+details.recall summary { cursor: pointer; font-weight: 700; color: var(--blue); }
+details.recall ul { margin: 10px 0 2px; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; }
+.n { color: var(--red); font-weight: 700; white-space: nowrap; }
+
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 16px; }
+.top { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.count { font-family: var(--font-display); font-weight: 500; font-size: 0.95rem; color: var(--muted); }
+.dots { display: flex; gap: 6px; }
+.dots i { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--line); display: block; }
+.dots i.cur { border-color: var(--blue); }
+.dots i.good { background: var(--ok); border-color: var(--ok); }
+.dots i.miss { background: var(--bad); border-color: var(--bad); }
+.lvl { display: inline-flex; align-items: center; gap: 4px; font-family: var(--font-display); font-weight: 500; font-size: 0.85rem; color: var(--blue); }
+.lvl i { width: 18px; height: 6px; border-radius: 2px; background: var(--line); display: block; }
+.lvl i.on { background: var(--blue); }
+.lvl span { margin-left: 6px; }
+.dots i:nth-child(2n+1):not(:first-child) { margin-left: 6px; }
+.lvlsum { margin: 0; color: var(--muted); font-size: 0.95rem; }
+.prompt { font-size: 1.1rem; font-weight: 700; margin: 0; }
+
+.fig { background: var(--panel); border-radius: 8px; padding: 6px; }
+.fig svg { display: block; width: 100%; height: auto; max-height: 52vh; margin-inline: auto; }
+.fig .obj { stroke: var(--blue); stroke-width: 3.5; stroke-linecap: butt; }
+.fig .tk { stroke: var(--fg); stroke-width: 2.5; }
+.fig text { fill: var(--fg); font-family: var(--font-body); font-size: 24px; text-anchor: middle; }
+
+.fig text.nm { fill: var(--blue); font-weight: 700; font-family: var(--font-display); font-size: 24px; }
+.builder { display: flex; flex-direction: column; gap: 12px; }
+.preview {
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+  font-family: var(--font-display); font-weight: 700; font-size: 2.1rem; color: var(--red);
+  min-height: 64px;
+  background: var(--box); border: 2px solid var(--blue);
+  padding: 8px 12px;
+}
+.slot { min-width: 1.6ch; text-align: center; border-bottom: 3px dashed var(--line); line-height: 1.2; padding-inline: 2px; }
+.slot.full { border-bottom-color: transparent; }
+button.slot { background: none; border-top: 0; border-left: 0; border-right: 0; font: inherit; color: inherit; cursor: pointer; }
+.slot.ph { color: var(--muted); font-weight: 400; }
+.row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.lab { width: 4.5rem; font-size: 0.85rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.key {
+  font-family: var(--font-display); font-weight: 700; font-size: 1.3rem; color: var(--fg);
+  min-width: 3.1rem; height: 3rem;
+  background: var(--surface); border: 2px solid var(--line); border-radius: 8px; cursor: pointer;
+}
+.key[aria-pressed="true"] { border-color: var(--red); color: var(--red); background: var(--box); }
+.key:disabled { opacity: 0.45; cursor: default; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.btn {
+  font: inherit; font-weight: 700; cursor: pointer;
+  border-radius: 8px; padding: 11px 18px; border: 2px solid var(--blue);
+  background: var(--surface); color: var(--blue);
+}
+.btn.main { background: var(--blue); color: var(--onblue); }
+.btn:disabled { opacity: 0.45; cursor: default; }
+.key:focus-visible, .btn:focus-visible, .modes button:focus-visible, button.slot:focus-visible, summary:focus-visible {
+  outline: 3px solid var(--blue); outline-offset: 2px;
+}
+
+.fb { border-radius: 8px; padding: 12px 14px; border-left: 6px solid; }
+.fb.ok { background: var(--okbg); border-color: var(--ok); }
+.fb.no { background: var(--badbg); border-color: var(--bad); }
+.fb p { margin: 0; }
+.fb p + p { margin-top: 6px; }
+.hint { background: var(--box); border: 2px solid var(--blue); padding: 10px 14px; margin: 0; }
+
+.end { text-align: center; align-items: center; }
+.big { font-family: var(--font-display); font-weight: 700; font-size: 3rem; color: var(--red); line-height: 1.1; }
+.end .actions { justify-content: center; }
+
+.row > .row { flex: 1 1 0; min-width: 0; }
+.cols { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+.colA, .colB { min-width: 0; display: flex; flex-direction: column; gap: 16px; }
+@media (min-width: 880px) {
+  .cols { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 28px; align-items: start; }
+  .card { padding: 24px; gap: 20px; }
+  .title-box { padding: 16px 20px; }
+}
+@media (max-width: 520px) {
+  .card { padding: 14px 12px; }
+  .modes button { flex: 1 1 calc(50% - 8px); }
+  .preview { font-size: 1.7rem; min-height: 56px; }
+  .actions .btn { flex: 1 1 auto; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .fb, .hint { animation: rise 0.18s ease-out; }
+  @keyframes rise { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+}
+</style>
+
+<div class="wrap">
+  <header class="head">
+    <span class="kicker">6e · Premiers éléments de géométrie</span>
+    <h1 class="title-box">Droite, demi-droite, segment</h1>
+    <p class="lead">Observe la figure, puis construis la notation avec les boutons : points en majuscules, noms de droites en minuscules. Choisis ce que tu veux travailler : la difficulté monte à chaque niveau.</p>
+  </header>
+
+  <div class="modes" id="modes" role="group" aria-label="Choix de l'exercice">
+    <button type="button" data-mode="droite" aria-pressed="false">Droites</button>
+    <button type="button" data-mode="demi" aria-pressed="false">Demi-droites</button>
+    <button type="button" data-mode="segment" aria-pressed="false">Segments</button>
+    <button type="button" data-mode="mix" aria-pressed="true">Un peu de tout</button>
+  </div>
+
+  <details class="recall">
+    <summary>Rappel du cours</summary>
+    <ul>
+      <li>Une <b>droite</b> est illimitée des deux côtés. Par deux points A et B, on la note <span class="n">(AB)</span> ou <span class="n">(BA)</span>. On peut aussi lui donner une lettre minuscule : <span class="n">(d)</span>, <span class="n">(e)</span>.</li>
+      <li>Une <b>demi-droite</b> est délimitée d'un seul côté par son origine. La première lettre est toujours l'origine : <span class="n">[FT)</span> et <span class="n">[TF)</span> ne sont pas la même demi-droite.</li>
+      <li>Un <b>segment</b> est délimité par deux points, ses extrémités. On le note <span class="n">[RH]</span> ou <span class="n">[HR]</span>.</li>
+    </ul>
+  </details>
+
+  <section class="card" id="play">
+    <div class="top">
+      <span class="count" id="count"></span>
+      <span class="lvl" id="lvl"></span>
+      <div class="dots" id="dots" aria-hidden="true"></div>
+    </div>
+    <p class="prompt" id="prompt"></p>
+    <div class="cols">
+      <div class="colA">
+        <div class="fig" id="fig"></div>
+      </div>
+      <div class="colB">
+
+    <div class="builder" id="builder">
+      <div class="preview" id="preview" aria-live="polite"></div>
+      <div class="row"><span class="lab">Début</span>
+        <button type="button" class="key" data-l="(" aria-pressed="false" aria-label="parenthèse ouvrante">(</button>
+        <button type="button" class="key" data-l="[" aria-pressed="false" aria-label="crochet ouvrant">[</button>
+      </div>
+      <div class="row"><span class="lab">Points</span><span class="row" id="chips"></span></div>
+      <div class="row"><span class="lab">Nom</span><span class="row" id="chipsLow"></span></div>
+      <div class="row"><span class="lab">Fin</span>
+        <button type="button" class="key" data-r=")" aria-pressed="false" aria-label="parenthèse fermante">)</button>
+        <button type="button" class="key" data-r="]" aria-pressed="false" aria-label="crochet fermant">]</button>
+      </div>
+    </div>
+
+    <div class="fb" id="fb" hidden></div>
+    <p class="hint" id="hint" hidden>Combien de côtés sont délimités par un point ? Aucun : c'est une droite, notée avec deux parenthèses, comme (AB), ou avec sa lettre minuscule, comme (d). Un seul : c'est une demi-droite, notée [AB) avec l'origine en première lettre. Deux : c'est un segment, noté avec deux crochets, comme [AB].</p>
+
+    <div class="actions" id="actions">
+      <button type="button" class="btn main" id="check" disabled>Vérifier</button>
+      <button type="button" class="btn" id="clear">Effacer</button>
+      <button type="button" class="btn" id="hintBtn">Indice</button>
+      <button type="button" class="btn main" id="next" hidden>Question suivante</button>
+    </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card end" id="end" hidden>
+    <h2>Série terminée</h2>
+    <div class="big" id="final"></div>
+    <p class="lvlsum" id="lvlSum"></p>
+    <p id="finalMsg" style="margin:0"></p>
+    <div class="actions"><button type="button" class="btn main" id="again">Refaire une série</button></div>
+  </section>
+</div>
+
+<script>
+(function () {
+  var POOL = 'ABCDEFGHJKLMNPQRSTUVWXYZ'.split('');
+  var NAMES = 'defghkmn'.split('');
+  var TOTAL = 8;
+  var KIND = { '()': 'droite', '[]': 'segment', '[)': 'demi' };
+  var NAME = { droite: 'une droite', demi: 'une demi-droite', segment: 'un segment' };
+  var CUE = {
+    droite: 'Elle continue des deux côtés, sans s’arrêter : on écrit deux parenthèses.',
+    demi: 'Elle s’arrête d’un seul côté, à son origine : crochet du côté de l’origine, parenthèse de l’autre.',
+    segment: 'Elle s’arrête aux deux extrémités : on écrit deux crochets.'
+  };
+  var mode = 'mix', qs = [], idx = 0, score = 0, attempts = 0, done = false, results = [];
+  var b = { L: null, S: [], R: null };
+  var $ = function (id) { return document.getElementById(id); };
+  var isLower = function (c) { return c === c.toLowerCase() && c !== c.toUpperCase(); };
+
+  function rnd(a, c) { return a + Math.random() * (c - a); }
+  function shuffle(a) {
+    a = a.slice();
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+  function spread(n, lo, hi) {
+    var out = [], w = (hi - lo) / n;
+    for (var i = 0; i < n; i++) out.push(lo + (i + rnd(0.25, 0.75)) * w);
+    return out;
+  }
+
+  function makeQ(type, md, lv) {
+    var N = { droite: [2, 3, 4, 5], demi: [2, 3, 4, 5], segment: [2, 3, 4, 4] };
+    var n = N[type][lv - 1];
+    var letters = shuffle(POOL).slice(0, n);
+    var th = rnd(2 + lv * 1.5, 5 + lv * 3) * (Math.random() < 0.5 ? -1 : 1) * Math.PI / 180;
+    var cy = rnd(92, 108), xs, flip = false, o, a, c;
+    if (type === 'droite') {
+      xs = spread(n, 45, 435);
+    } else if (type === 'demi') {
+      flip = lv > 1 && Math.random() < 0.5;
+      o = rnd(55, 105);
+      xs = [o].concat(spread(n - 1, o + 65, 435));
+      if (flip) xs = xs.map(function (x) { return 480 - x; });
+    } else {
+      a = rnd(55, 100); c = rnd(380, 425);
+      xs = [a, c].concat(n > 2 ? spread(n - 2, a + 45, c - 45) : []);
+    }
+    var pts = letters.map(function (l, i) {
+      return { l: l, x: xs[i], y: cy + (xs[i] - 240) * Math.tan(th) };
+    });
+    var x1, x2;
+    if (type === 'droite') { x1 = 8; x2 = 472; }
+    else if (type === 'demi') { x1 = pts[0].x; x2 = flip ? 8 : 472; }
+    else { x1 = pts[0].x; x2 = pts[1].x; }
+    var name = (type === 'droite' && Math.random() < [0, 0.4, 0.7, 1][lv - 1]) ? NAMES[Math.floor(Math.random() * NAMES.length)] : null;
+    var ask = 'points';
+    if (type === 'droite') ask = md === 'mix' ? 'any' : (name ? (Math.random() < 0.5 ? 'letter' : 'points') : 'points');
+    var spares = shuffle(POOL.filter(function (l) { return letters.indexOf(l) < 0; })).slice(0, lv >= 4 ? 2 : (lv >= 2 ? 1 : 0));
+    var lows = shuffle(NAMES.filter(function (l) { return l !== name; })).slice(0, name ? 2 : 3);
+    if (name) lows.push(name);
+    return {
+      type: type, th: th, cy: cy, pts: pts, x1: x1, x2: x2, letters: letters, origin: letters[0],
+      name: name, ask: ask, side: Math.random() < 0.5 ? 'r' : 'l',
+      chips: letters.concat(spares).sort(), lows: lows.sort(), lv: lv
+    };
+  }
+
+  function accepted(q) {
+    var L = q.letters, out = [], i, j;
+    if (q.type === 'droite') {
+      if (q.ask !== 'points' && q.name) out.push('(' + q.name + ')');
+      if (q.ask !== 'letter') {
+        for (i = 0; i < L.length; i++) for (j = i + 1; j < L.length; j++) out.push('(' + L[i] + L[j] + ')', '(' + L[j] + L[i] + ')');
+      }
+    } else if (q.type === 'segment') {
+      out.push('[' + L[0] + L[1] + ']', '[' + L[1] + L[0] + ']');
+    } else {
+      for (i = 1; i < L.length; i++) out.push('[' + L[0] + L[i] + ')');
+    }
+    return out;
+  }
+
+  function readStr(s) {
+    var inner = s.slice(1, -1);
+    if (isLower(inner.charAt(0))) return 'droite nommée ' + inner;
+    var t = KIND[s.charAt(0) + s.charAt(s.length - 1)];
+    if (t === 'droite') return 'droite passant par ' + inner.charAt(0) + ' et ' + inner.charAt(1);
+    if (t === 'segment') return 'segment d\u2019extrémités ' + inner.charAt(0) + ' et ' + inner.charAt(1);
+    return 'demi-droite d\u2019origine ' + inner.charAt(0) + ' passant par ' + inner.charAt(1);
+  }
+
+  function svgFor(q) {
+    var nx = -Math.sin(q.th), ny = Math.cos(q.th);
+    function yAt(x) { return q.cy + (x - 240) * Math.tan(q.th); }
+    var s = '<svg viewBox="0 0 480 200" role="img" aria-label="Figure : un objet tracé en bleu, avec les points ' + q.letters.join(', ') + ' marqués' + (q.name ? ', et un nom en lettre minuscule' : '') + '">';
+    s += '<line class="obj" x1="' + q.x1.toFixed(1) + '" y1="' + yAt(q.x1).toFixed(1) + '" x2="' + q.x2.toFixed(1) + '" y2="' + yAt(q.x2).toFixed(1) + '"/>';
+    q.pts.forEach(function (p) {
+      s += '<line class="tk" x1="' + (p.x - nx * 9).toFixed(1) + '" y1="' + (p.y - ny * 9).toFixed(1) + '" x2="' + (p.x + nx * 9).toFixed(1) + '" y2="' + (p.y + ny * 9).toFixed(1) + '"/>';
+      s += '<text x="' + (p.x + nx * 28).toFixed(1) + '" y="' + (p.y + ny * 28 + 7).toFixed(1) + '">' + p.l + '</text>';
+    });
+    if (q.name) {
+      var lx = q.side === 'r' ? 438 : 42;
+      s += '<text class="nm" x="' + lx + '" y="' + (yAt(lx) - 18).toFixed(1) + '">(' + q.name + ')</text>';
+    }
+    return s + '</svg>';
+  }
+
+  function evaluate(q, w) {
+    var S = w.S, kind = KIND[w.L + w.R];
+    if (!kind) return { ok: false, msg: 'Les symboles ' + w.L + ' et ' + w.R + ' ne vont pas ensemble : ils ne désignent aucun objet. Deux parenthèses pour une droite, deux crochets pour un segment, un crochet et une parenthèse pour une demi-droite.' };
+    var lower = S.some(isLower);
+    if (lower) {
+      if (S.length > 1) return { ok: false, msg: 'Une droite nommée par une lettre s’écrit avec une seule lettre minuscule, comme (d). Les lettres majuscules servent à nommer les points.' };
+      if (kind !== 'droite') return { ok: false, msg: 'Une lettre minuscule nomme une droite, entre deux parenthèses : (d). Pour une demi-droite ou un segment, on utilise des points, donc des lettres majuscules.' };
+    }
+    if (kind !== q.type) return { ok: false, msg: 'Tu as écrit ' + NAME[kind] + ', mais la figure montre ' + NAME[q.type] + '. ' + CUE[q.type] };
+    if (lower) {
+      if (q.ask === 'points') return { ok: false, msg: 'Ici, on te demande de nommer la droite avec deux de ses points, pas avec sa lettre.' };
+      if (!q.name) return { ok: false, msg: 'Cette droite n’a pas de nom sur la figure. Nomme-la avec deux de ses points.' };
+      if (S[0] !== q.name) return { ok: false, msg: 'Cette droite s’appelle (' + q.name + '), pas (' + S[0] + ').' };
+      return { ok: true };
+    }
+    if (q.type === 'droite' && q.ask === 'letter') return { ok: false, msg: 'Cette fois, on te demande le nom de la droite : la lettre minuscule écrite sur la figure, entre parenthèses.' };
+    if (S[0] === S[1]) return { ok: false, msg: 'Il faut deux points distincts. Choisis deux lettres différentes.' };
+    var off = S.filter(function (l) { return q.letters.indexOf(l) < 0; });
+    if (off.length) return { ok: false, msg: 'Le point ' + off[0] + ' n’est pas marqué sur la figure. Utilise seulement les lettres qui y figurent.' };
+    if (q.type === 'demi' && S[0] !== q.origin) {
+      return { ok: false, msg: 'Attention : la première lettre est toujours l’origine. Ici, la demi-droite s’arrête en ' + q.origin + ', donc ' + q.origin + ' doit venir en premier.' };
+    }
+    if (q.type === 'segment') {
+      var e0 = q.letters[0], e1 = q.letters[1];
+      if (S.indexOf(e0) < 0 || S.indexOf(e1) < 0) {
+        return { ok: false, msg: 'Un segment se nomme avec ses deux extrémités, les points où il s’arrête. Ici, il s’arrête en ' + e0 + ' et en ' + e1 + '. Les autres points sont à l’intérieur.' };
+      }
+    }
+    return { ok: true };
+  }
+
+  function fmt(arr) {
+    return arr.map(function (t) { return '<span class="n">' + t + '</span>'; }).join(' , ');
+  }
+
+  function renderDots() {
+    var h = '';
+    for (var i = 0; i < TOTAL; i++) {
+      var c = i < results.length ? (results[i] ? 'good' : 'miss') : (i === idx ? 'cur' : '');
+      h += '<i class="' + c + '"></i>';
+    }
+    $('dots').innerHTML = h;
+  }
+
+  function slotBtn(k, v) {
+    return '<button type="button" class="slot full" data-clear="' + k + '" aria-label="Retirer ' + v + '"' + (done ? ' disabled' : '') + '>' + v + '</button>';
+  }
+
+  function renderBuilder() {
+    var q = qs[idx], ph = '<span class="slot ph">·</span>', h = '', i;
+    h += b.L ? slotBtn('L', b.L) : ph;
+    b.S.forEach(function (v, k) { h += slotBtn('S' + k, v); });
+    var missing = b.S.length === 0 ? 2 : (b.S.length === 1 ? (isLower(b.S[0]) ? 0 : 1) : 0);
+    for (i = 0; i < missing; i++) h += ph;
+    h += b.R ? slotBtn('R', b.R) : ph;
+    $('preview').innerHTML = h;
+    document.querySelectorAll('[data-l]').forEach(function (k) { k.setAttribute('aria-pressed', String(b.L === k.dataset.l)); k.disabled = done; });
+    document.querySelectorAll('[data-r]').forEach(function (k) { k.setAttribute('aria-pressed', String(b.R === k.dataset.r)); k.disabled = done; });
+    var chip = function (l) { return '<button type="button" class="key" data-letter="' + l + '"' + (done ? ' disabled' : '') + '>' + l + '</button>'; };
+    $('chips').innerHTML = q.chips.map(chip).join('');
+    $('chipsLow').innerHTML = q.lows.map(chip).join('');
+    var ready = b.L && b.R && (b.S.length === 2 || (b.S.length === 1 && isLower(b.S[0])));
+    $('check').disabled = done || !ready;
+  }
+
+  function renderQuestion() {
+    var q = qs[idx];
+    $('play').hidden = false; $('end').hidden = true;
+    $('count').textContent = 'Question ' + (idx + 1) + ' sur ' + TOTAL;
+    var bars = '';
+    for (var bi = 0; bi < 4; bi++) bars += '<i class="' + (bi < q.lv ? 'on' : '') + '"></i>';
+    $('lvl').innerHTML = bars + '<span>Niveau ' + q.lv + ' sur 4</span>';
+    var p;
+    if (mode === 'mix') p = 'Observe la figure : quel objet est tracé en bleu ? Écris sa notation.';
+    else if (q.type === 'droite') p = q.ask === 'letter' ? 'Cette droite porte un nom : écris-le.' : 'Nomme cette droite avec deux de ses points.';
+    else if (q.type === 'demi') p = 'Nomme cette demi-droite. Attention à l’origine.';
+    else p = 'Nomme ce segment avec ses extrémités.';
+    $('prompt').textContent = p;
+    $('fig').innerHTML = svgFor(q);
+    b = { L: null, S: [], R: null };
+    attempts = 0; done = false;
+    $('fb').hidden = true; $('hint').hidden = true;
+    $('next').hidden = true; $('check').hidden = false; $('clear').hidden = false; $('hintBtn').hidden = false;
+    $('next').textContent = idx === TOTAL - 1 ? 'Voir mon résultat' : 'Question suivante';
+    renderDots(); renderBuilder();
+  }
+
+  function start() {
+    qs = []; results = []; idx = 0; score = 0;
+    var types = ['droite', 'demi', 'segment'];
+    for (var l = 1; l <= 4; l++) {
+      var pair = mode === 'mix' ? shuffle(types).slice(0, 2) : [mode, mode];
+      pair.forEach(function (t) { qs.push(makeQ(t, mode, l)); });
+    }
+    renderQuestion();
+  }
+
+  function showFb(ok, html) {
+    var f = $('fb');
+    f.className = 'fb ' + (ok ? 'ok' : 'no');
+    f.innerHTML = html; f.hidden = false;
+  }
+
+  function finishQuestion() {
+    done = true;
+    $('check').hidden = true; $('clear').hidden = true; $('hintBtn').hidden = true; $('hint').hidden = true;
+    $('next').hidden = false;
+    renderBuilder();
+    $('next').focus();
+  }
+
+  $('modes').addEventListener('click', function (e) {
+    var t = e.target.closest('button[data-mode]');
+    if (!t) return;
+    mode = t.dataset.mode;
+    document.querySelectorAll('#modes button').forEach(function (k) { k.setAttribute('aria-pressed', String(k === t)); });
+    start();
+  });
+
+  $('builder').addEventListener('click', function (e) {
+    if (done) return;
+    var t = e.target.closest('button');
+    if (!t) return;
+    if (t.dataset.l) b.L = t.dataset.l;
+    else if (t.dataset.r) b.R = t.dataset.r;
+    else if (t.dataset.letter) { if (b.S.length < 2) b.S.push(t.dataset.letter); }
+    else if (t.dataset.clear) {
+      var k = t.dataset.clear;
+      if (k === 'L') b.L = null; else if (k === 'R') b.R = null; else b.S.splice(Number(k.slice(1)), 1);
+    }
+    renderBuilder();
+  });
+
+  $('clear').addEventListener('click', function () {
+    b = { L: null, S: [], R: null };
+    $('fb').hidden = true;
+    renderBuilder();
+  });
+
+  $('hintBtn').addEventListener('click', function () { $('hint').hidden = !$('hint').hidden; });
+
+  $('check').addEventListener('click', function () {
+    var q = qs[idx];
+    var r = evaluate(q, b);
+    var acc = accepted(q);
+    var w = b.L + b.S.join('') + b.R;
+    attempts++;
+    if (r.ok) {
+      if (attempts === 1) score++;
+      results.push(attempts === 1);
+      var html = '<p><b>Bravo !</b> <span class="n">' + w + '</span> se lit : <i>' + readStr(w) + '</i>.</p>';
+      if (acc.length > 1) html += '<p>Écritures possibles : ' + fmt(acc) + '.</p>';
+      showFb(true, html);
+      renderDots();
+      finishQuestion();
+    } else if (attempts < 2) {
+      showFb(false, '<p>' + r.msg + '</p><p>Modifie ta notation et vérifie à nouveau.</p>');
+    } else {
+      results.push(false);
+      showFb(false, '<p>' + r.msg + '</p><p>Une bonne réponse : ' + fmt(acc) + '. Elle se lit : <i>' + readStr(acc[0]) + '</i>.</p>');
+      renderDots();
+      finishQuestion();
+    }
+  });
+
+  $('next').addEventListener('click', function () {
+    if (idx < TOTAL - 1) { idx++; renderQuestion(); return; }
+    $('play').hidden = true; $('end').hidden = false;
+    $('final').textContent = score + ' / ' + TOTAL;
+    var m = score === TOTAL ? 'Sans faute du premier coup. Tu maîtrises les notations.'
+      : score >= 6 ? 'Très bien. Relis les cas où tu as hésité : le sens des crochets et l’ordre des lettres.'
+      : score >= 4 ? 'C’est un bon début. Reprends le rappel du cours, puis refais une série.'
+      : 'Reprends le rappel du cours en haut de la page, puis refais une série d’un seul type à la fois.';
+    var parts = [];
+    for (var lv = 0; lv < 4; lv++) parts.push('Niveau ' + (lv + 1) + ' : ' + ((results[2 * lv] ? 1 : 0) + (results[2 * lv + 1] ? 1 : 0)) + '/2');
+    $('lvlSum').textContent = parts.join(' \u00b7 ');
+    $('finalMsg').textContent = m + ' (Les points comptent quand la réponse est juste dès le premier essai.)';
+    $('again').focus();
+  });
+
+  $('again').addEventListener('click', start);
+  start();
+})();
+</script>
+
+</body></html>

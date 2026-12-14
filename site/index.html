@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="fr">
+  <head><meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; script-src 'self' 'unsafe-inline'; media-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Le Labo de maths · Collège</title>
+    <link rel="icon" href="logo.svg" />
+    <link rel="stylesheet" href="style.css?v=07a2b9d1a2" />
+    <link rel="stylesheet" href="rituels.css?v=761dbc5544" />
+    <link rel="preload" href="jakarta.ttf" as="font" type="font/ttf" crossorigin />
+  <link rel="manifest" href="/manifest.webmanifest"></head>
+  <body>
+    <header>
+      <div class="wrap bar">
+        <a class="brand" href="#accueil"
+          ><img src="logo.svg" width="46" height="46" alt="" /><span>Le Labo <b>de maths</b></span></a
+        >
+        <nav></nav>
+        <aside id="tools"></aside>
+      </div>
+    </header>
+    <main class="wrap" id="main"></main>
+    <footer>
+      <div class="wrap bar">
+        <strong>Le Labo de maths</strong><span>Collège · De la 6e à la 3e</span
+        ><button data-a="about">À propos et sources</button>
+      </div>
+    </footer>
+    <dialog>
+      <button data-a="close" class="icon close" aria-label="Fermer"></button>
+      <div id="body"></div>
+    </dialog>
+    <div id="msg" role="status"></div>
+    <div id="print"></div>
+    <script src="icons.js?v=93a9a8b662"></script>
+    <script src="data.js?v=06013f3998"></script>
+    <script src="banque.js?v=d77fd3f158"></script>
+    <script src="rituels.js?v=b407c1a4c0"></script>
+    <script src="mosaique.js?v=963cf910fe"></script>
+    <script src="app.js?v=ecd66ce365"></script>
+  </body>
+</html>

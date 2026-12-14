@@ -1,0 +1,1 @@
+{"name": "Le Labo de maths", "short_name": "Labo maths", "start_url": "/", "scope": "/", "display": "standalone", "theme_color": "#2456e5", "background_color": "#f7f9fe", "lang": "fr", "icons": [{"src": "/maths/icon-192.png", "type": "image/png", "sizes": "192x192"}, {"src": "/maths/icon-512.png", "type": "image/png", "sizes": "512x512"}]}

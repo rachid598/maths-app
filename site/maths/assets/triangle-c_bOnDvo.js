@@ -1,0 +1,1 @@
+import{c as o}from"./trophy-TZNgnzYd.js";const t=[["path",{d:"m9 18 6-6-6-6",key:"mthhwq"}]],n=o("chevron-right",t);const e=[["path",{d:"M13.73 4a2 2 0 0 0-3.46 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z",key:"14u9p9"}]],a=o("triangle",e);export{n as C,a as T};

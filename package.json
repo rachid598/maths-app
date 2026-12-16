@@ -3,6 +3,6 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "build": "node -e \"require('node:fs').cpSync('site','dist',{recursive:true})\""
+    "build": "node -e \"require('node:fs').cpSync('site-3e','dist',{recursive:true})\""
   }
 }
